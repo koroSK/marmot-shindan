@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🐾 マーモットタイプ診断</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+            background: linear-gradient(135deg, #f9f0e3, #fde8c8, #e8f5e9, #fff9c4, #fce4ec);
+            background-size: 400% 400%;
+            animation: bgShift 12s ease infinite;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        @keyframes bgShift {
+            0%   { background-position: 0% 50%; }
+            50%  { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            width: 100%;
+            max-width: 480px;
+            margin: 0 auto;
+        }
+
+        /* ========== START SCREEN ========== */
+        .start-screen {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            border-radius: 28px;
+            padding: 48px 32px 40px;
+            text-align: center;
+            box-shadow: 0 24px 64px rgba(180, 140, 100, 0.15), 0 8px 24px rgba(0,0,0,0.07);
+        }
+
+        .marmot-icon {
+            font-size: 80px;
+            display: block;
+            margin-bottom: 12px;
+            animation: wobble 3s ease-in-out infinite;
+        }
+
+        @keyframes wobble {
+            0%, 100% { transform: rotate(-5deg) scale(1); }
+            25%       { transform: rotate(5deg) scale(1.05); }
+            50%       { transform: rotate(-3deg) scale(1); }
+            75%       { transform: rotate(4deg) scale(1.03); }
+        }
+
+        .start-title {
+            font-size: 26px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #bf8d5a, #e8a04a, #6dab6d);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+        }
+
+        .start-subtitle {
+            font-size: 15px;
+            color: #a0845c;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .start-desc {
+            font-size: 14px;
+            color: #b8a08a;
+            line-height: 1.7;
+            margin-bottom: 28px;
+        }
+
+        .type-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            margin-bottom: 32px;
+        }
+
+        .pill {
+            background: linear-gradient(135deg, rgba(191,141,90,0.12), rgba(109,171,109,0.12));
+            color: #a07040;
+            border-radius: 50px;
+            padding: 6px 14px;
+            font-size: 13px;
+            font-weight: 600;
+            border: 1.5px solid rgba(191,141,90,0.2);
+        }
+
+        .start-btn {
+            background: linear-gradient(135deg, #e8a04a, #bf8d5a, #6dab6d);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 18px 40px;
+            font-size: 17px;
+            font-weight: 800;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 8px 28px rgba(232, 160, 74, 0.45);
+            letter-spacing: 0.5px;
+        }
+
+        .start-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 14px 36px rgba(232, 160, 74, 0.55);
+        }
+
+        .start-btn:active {
+            transform: translateY(0);
+        }
+
+        /* ========== QUIZ SCREEN ========== */
+        .quiz-screen {
+            display: none;
+        }
+
+        .progress-wrap {
+            margin-bottom: 20px;
+        }
+
+        .progress-meta {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            color: rgba(255,255,255,0.9);
+            text-shadow: 0 1px 4px rgba(0,0,0,0.15);
+        }
+
+        .progress-bar-bg {
+            background: rgba(255,255,255,0.4);
+            border-radius: 50px;
+            height: 9px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #e8a04a, #6dab6d);
+            border-radius: 50px;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .question-card {
+            background: rgba(255, 255, 255, 0.93);
+            backdrop-filter: blur(12px);
+            border-radius: 24px;
+            padding: 32px 24px 28px;
+            box-shadow: 0 20px 56px rgba(180,140,100,0.15), 0 6px 20px rgba(0,0,0,0.07);
+        }
+
+        .q-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #e8a04a, #6dab6d);
+            color: white;
+            font-size: 12px;
+            font-weight: 800;
+            border-radius: 50px;
+            padding: 4px 14px;
+            margin-bottom: 16px;
+            letter-spacing: 0.5px;
+        }
+
+        .question-text {
+            font-size: 19px;
+            font-weight: 800;
+            color: #4a3828;
+            margin-bottom: 24px;
+            line-height: 1.5;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option-btn {
+            background: #fdf8f2;
+            border: 2px solid #f0e4d0;
+            border-radius: 16px;
+            padding: 15px 18px;
+            font-size: 15px;
+            color: #4a3828;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+            font-weight: 500;
+            line-height: 1.45;
+        }
+
+        .option-btn:hover {
+            background: linear-gradient(135deg, rgba(232,160,74,0.1), rgba(109,171,109,0.1));
+            border-color: #e8a04a;
+            transform: translateX(5px);
+            box-shadow: 0 4px 16px rgba(232,160,74,0.15);
+        }
+
+        .option-btn:active {
+            transform: scale(0.97);
+        }
+
+        .option-btn.selected {
+            background: linear-gradient(135deg, rgba(232,160,74,0.15), rgba(109,171,109,0.15));
+            border-color: #e8a04a;
+        }
+
+        /* ========== RESULT SCREEN ========== */
+        .result-screen {
+            display: none;
+        }
+
+        .result-card {
+            background: rgba(255, 255, 255, 0.93);
+            backdrop-filter: blur(12px);
+            border-radius: 28px;
+            padding: 40px 28px 36px;
+            box-shadow: 0 24px 64px rgba(180,140,100,0.2), 0 8px 24px rgba(0,0,0,0.07);
+            text-align: center;
+        }
+
+        .result-label {
+            font-size: 13px;
+            color: #e8a04a;
+            font-weight: 800;
+            letter-spacing: 2px;
+            margin-bottom: 4px;
+        }
+
+        .result-icon-wrap {
+            width: 110px;
+            height: 110px;
+            background: linear-gradient(135deg, rgba(232,160,74,0.15), rgba(109,171,109,0.15));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 16px auto;
+            font-size: 58px;
+            animation: popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+        }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.4); }
+            to   { opacity: 1; transform: scale(1); }
+        }
+
+        .result-type {
+            font-size: 24px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #bf8d5a, #6dab6d);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 6px;
+        }
+
+        .result-catch {
+            font-size: 14px;
+            color: #c4956a;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #f0e4d0, transparent);
+            margin-bottom: 20px;
+        }
+
+        .result-description {
+            font-size: 14px;
+            color: #7a6050;
+            line-height: 1.9;
+            margin-bottom: 24px;
+            text-align: left;
+        }
+
+        .time-box {
+            background: linear-gradient(135deg, rgba(232,160,74,0.1), rgba(109,171,109,0.12));
+            border: 1.5px solid rgba(232,160,74,0.3);
+            border-radius: 18px;
+            padding: 20px 18px;
+            margin-bottom: 28px;
+            text-align: left;
+        }
+
+        .time-label {
+            font-size: 12px;
+            font-weight: 800;
+            color: #6dab6d;
+            letter-spacing: 1.5px;
+            margin-bottom: 10px;
+        }
+
+        .time-text {
+            font-size: 14px;
+            color: #4a3828;
+            line-height: 1.75;
+            font-weight: 600;
+        }
+
+        .traits {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            margin-bottom: 24px;
+        }
+
+        .trait-tag {
+            background: linear-gradient(135deg, rgba(232,160,74,0.15), rgba(109,171,109,0.15));
+            color: #a07040;
+            border-radius: 50px;
+            padding: 5px 14px;
+            font-size: 13px;
+            font-weight: 600;
+            border: 1.5px solid rgba(191,141,90,0.2);
+        }
+
+        .retry-btn {
+            background: linear-gradient(135deg, #e8a04a, #6dab6d);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 15px 28px;
+            font-size: 15px;
+            font-weight: 800;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 8px 24px rgba(232, 160, 74, 0.35);
+        }
+
+        .retry-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 32px rgba(232, 160, 74, 0.5);
+        }
+
+        .footer {
+            text-align: center;
+            color: rgba(255,255,255,0.75);
+            font-size: 12px;
+            margin-top: 20px;
+            text-shadow: 0 1px 4px rgba(0,0,0,0.1);
+        }
+
+        /* ========== ANIMATIONS ========== */
+        .fade-slide {
+            animation: fadeSlide 0.42s cubic-bezier(0.4, 0, 0.2, 1) both;
+        }
+
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(18px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- START SCREEN -->
+    <div class="start-screen fade-slide" id="startScreen">
+        <span class="marmot-icon">🐾</span>
+        <h1 class="start-title">マーモットタイプ診断</h1>
+        <p class="start-subtitle">あなたはどのマーモット？</p>
+        <p class="start-desc">6つの質問に答えて、あなたにぴったりの<br>マーモットタイプを発見しよう！</p>
+        <div class="type-pills">
+            <span class="pill">☀️ ひなたぼっこ</span>
+            <span class="pill">🏔️ 探険家</span>
+            <span class="pill">🤝 群れリーダー</span>
+            <span class="pill">🌿 のんびり屋</span>
+            <span class="pill">🛡️ 見張り番</span>
+        </div>
+        <button class="start-btn" onclick="startQuiz()">🐾 診断スタート！</button>
+    </div>
+
+    <!-- QUIZ SCREEN -->
+    <div class="quiz-screen" id="quizScreen">
+        <div class="progress-wrap">
+            <div class="progress-meta">
+                <span id="progressLabel">Q1 / 6</span>
+                <span id="progressPct">0%</span>
+            </div>
+            <div class="progress-bar-bg">
+                <div class="progress-bar" id="progressBar" style="width:0%"></div>
+            </div>
+        </div>
+        <div class="question-card" id="questionCard">
+            <div class="q-badge" id="qBadge">Q1</div>
+            <div class="question-text" id="questionText"></div>
+            <div class="options" id="optionsContainer"></div>
+        </div>
+    </div>
+
+    <!-- RESULT SCREEN -->
+    <div class="result-screen" id="resultScreen">
+        <div class="result-card" id="resultCard"></div>
+        <p class="footer">あなたの中のマーモットが目覚めた 🐾</p>
+    </div>
+
+</div>
+
+<script>
+    const questions = [
+        {
+            text: "理想の休日の過ごし方は？",
+            options: [
+                { text: "☀️ 日当たりのいい場所でぽかぽかのんびりしたい", type: "sunbather" },
+                { text: "🏔️ 知らない場所へ出かけて冒険したい！", type: "explorer" },
+                { text: "🤝 仲間や家族と賑やかに過ごしたい", type: "leader" },
+                { text: "🌿 家でゆっくり、自分だけの時間を大切にしたい", type: "relaxer" },
+            ]
+        },
+        {
+            text: "友だちとの関係に近いのは？",
+            options: [
+                { text: "☀️ 少数の仲良しと深く長くつきあう", type: "sunbather" },
+                { text: "🏔️ 新しい出会いがいつも楽しみ！", type: "explorer" },
+                { text: "🤝 みんなをまとめるムードメーカー的存在", type: "leader" },
+                { text: "🛡️ 困ったとき頼りにされることが多い", type: "guardian" },
+            ]
+        },
+        {
+            text: "気持ちがモヤモヤしたときは？",
+            options: [
+                { text: "☀️ 陽の当たる場所でぼーっとして気持ちをリセット", type: "sunbather" },
+                { text: "🏔️ 外に出て体を動かしてスッキリしたい", type: "explorer" },
+                { text: "🌿 一人でゆっくり考える時間を作る", type: "relaxer" },
+                { text: "🛡️ 誰かに話を聞いてもらって安心したい", type: "guardian" },
+            ]
+        },
+        {
+            text: "好きな景色・場所は？",
+            options: [
+                { text: "☀️ 見晴らしのいい丘で空を眺める", type: "sunbather" },
+                { text: "🏔️ 山の頂上や滝など、大自然の絶景", type: "explorer" },
+                { text: "🌿 緑がいっぱいの静かな公園や森", type: "relaxer" },
+                { text: "🤝 にぎやかなカフェや街の中", type: "leader" },
+            ]
+        },
+        {
+            text: "自分のペースはどっちに近い？",
+            options: [
+                { text: "☀️ マイペース。急がず焦らず、じっくり進む", type: "sunbather" },
+                { text: "🏔️ スピード重視！やると決めたらすぐ動く", type: "explorer" },
+                { text: "🤝 まわりに合わせて柔軟に動ける", type: "leader" },
+                { text: "🛡️ 計画をしっかり立ててから着実に進む", type: "guardian" },
+            ]
+        },
+        {
+            text: "あなたが大切にしていることは？",
+            options: [
+                { text: "☀️ 穏やかで幸せな毎日", type: "sunbather" },
+                { text: "🏔️ 新しい体験・挑戦・成長", type: "explorer" },
+                { text: "🤝 みんなが笑顔でいられること", type: "leader" },
+                { text: "🛡️ 大切な人・もの・場所を守ること", type: "guardian" },
+            ]
+        },
+    ];
+
+    const resultData = {
+        sunbather: {
+            emoji: "☀️",
+            title: "ひなたぼっこマーモット",
+            catch: "のどかな日差しが大好きな、穏やかな存在",
+            traits: ["マイペース", "おだやか", "癒し系", "感受性豊か"],
+            description: "あなたは温かい場所でのんびりするのが大好きな、ひなたぼっこマーモット！\n\n日々の小さな幸せを見つけるのが上手で、周りにいるだけでほっとした空気を作り出します。急がず焦らず、自分だけのリズムで生きるのが得意。深く長い関係を大切にし、信頼できる仲間とゆったり過ごす時間に幸せを感じます。\n\nストレスをためにくく、自然体でいられることがあなたの大きな強みです。",
+            timeAdvice: "近所の公園や川沿いをゆっくりお散歩してみましょう。ベンチに座って空を眺めたり、温かい飲み物を持ってひなたぼっこするだけでエネルギー満タンに。読書や昼寝も最高の選択です！"
+        },
+        explorer: {
+            emoji: "🏔️",
+            title: "探険家マーモット",
+            catch: "山の向こうに何があるか、いつも気になってる！",
+            traits: ["好奇心旺盛", "行動力抜群", "フットワーク軽め", "チャレンジャー"],
+            description: "あなたは新しいことへのチャレンジが大好きな、探険家マーモット！\n\n知らない場所や未知の体験に目がなく、やると決めたらすぐに動ける行動力の持ち主です。新しい出会いも大歓迎で、どんな状況でも好奇心いっぱいに楽しめるのが最大の魅力。\n\n「まずやってみる」精神が周りを引っ張る原動力になっています。毎日に刺激があればあるほど、あなたは輝きます。",
+            timeAdvice: "行ったことのない街やカフェへ一人旅してみましょう。気になっていたスポーツや習い事に体験入門するのもおすすめ。地図を広げてランダムに行き先を決めるプチ冒険も最高です！"
+        },
+        leader: {
+            emoji: "🤝",
+            title: "群れリーダーマーモット",
+            catch: "みんないっしょが一番楽しい！",
+            traits: ["社交的", "ムードメーカー", "面倒見が良い", "明るい"],
+            description: "あなたはみんなをまとめる頼もしい存在、群れリーダーマーモット！\n\nにぎやかな場所が大好きで、人と過ごすことでエネルギーが湧いてきます。周りの人の気持ちを読むのが上手で、場の空気を明るくする天才。誰とでも仲良くなれる社交性は、あなたの大きな武器です。\n\n人が集まる場所にあなたがいるだけで、その場が楽しくなる——そんな存在感を持っています。",
+            timeAdvice: "友達や家族を誘って一緒にご飯を食べたり、ゲームをしたりして過ごしましょう。バーベキューやピクニックなど、みんなで楽しめるイベントを企画するのもあなたにぴったりです！"
+        },
+        relaxer: {
+            emoji: "🌿",
+            title: "のんびり屋マーモット",
+            catch: "自分のペースで、丁寧に生きています",
+            traits: ["マイペース", "丁寧", "感性豊か", "自分軸がしっかり"],
+            description: "あなたは自分だけの時間と空間を大切にする、のんびり屋マーモット！\n\n静かな環境でこそ本来の力が発揮される、深い感性の持ち主です。焦らず丁寧に物事を進めるスタイルは、周りから「落ち着いている」「ほっとする」と思われることが多いはず。\n\n一人の時間を充電タイムとして上手に使えるのが強みで、自分の好きなことに集中したとき、素晴らしいアウトプットが生まれます。",
+            timeAdvice: "お気に入りの本や音楽と一緒に、静かなカフェや自宅でゆっくり過ごすのが最高の時間です。料理・手芸・スケッチなど、手を動かすひとり時間も心のデトックスになります。"
+        },
+        guardian: {
+            emoji: "🛡️",
+            title: "見張り番マーモット",
+            catch: "大切なものを守るために、今日も目を光らせている",
+            traits: ["責任感が強い", "頼りがいがある", "計画的", "信頼の厚さ抜群"],
+            description: "あなたは大切な仲間や場所をしっかり守る、見張り番マーモット！\n\n責任感が強く、計画的に物事を進めるのが得意。困ったときに真っ先に頼られる、縁の下の力持ち的な存在です。冷静に状況を判断し、リスクを先読みできる観察眼は本物。\n\n感情に流されずに動ける安定感が、あなたの最大の魅力です。信頼とはこうして積み重ねていくものだと、あなたは体で知っています。",
+            timeAdvice: "大切な人へ手紙や贈り物をするなど、「守る・応援する」行動が心の充電になります。ウォーキングや整理整頓など、自分の環境を整える時間もあなたにぴったりです！"
+        }
+    };
+
+    let current = 0;
+    let scores = { sunbather: 0, explorer: 0, leader: 0, relaxer: 0, guardian: 0 };
+
+    function startQuiz() {
+        document.getElementById('startScreen').style.display = 'none';
+        document.getElementById('quizScreen').style.display = 'block';
+        showQuestion();
+    }
+
+    function showQuestion() {
+        const q = questions[current];
+        const total = questions.length;
+        const pct = Math.round((current / total) * 100);
+
+        document.getElementById('progressLabel').textContent = `Q${current + 1} / ${total}`;
+        document.getElementById('progressPct').textContent = pct + '%';
+        document.getElementById('progressBar').style.width = pct + '%';
+        document.getElementById('qBadge').textContent = `Q${current + 1}`;
+        document.getElementById('questionText').textContent = q.text;
+
+        const container = document.getElementById('optionsContainer');
+        container.innerHTML = '';
+        q.options.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.textContent = opt.text;
+            btn.onclick = () => selectOption(opt.type, btn);
+            container.appendChild(btn);
+        });
+
+        const card = document.getElementById('questionCard');
+        card.classList.remove('fade-slide');
+        void card.offsetWidth;
+        card.classList.add('fade-slide');
+    }
+
+    function selectOption(type, btn) {
+        document.querySelectorAll('.option-btn').forEach(b => b.style.pointerEvents = 'none');
+        btn.classList.add('selected');
+
+        setTimeout(() => {
+            scores[type]++;
+            current++;
+            if (current < questions.length) {
+                showQuestion();
+            } else {
+                showResult();
+            }
+        }, 300);
+    }
+
+    function showResult() {
+        document.getElementById('quizScreen').style.display = 'none';
+        const screen = document.getElementById('resultScreen');
+        screen.style.display = 'block';
+
+        const winner = Object.entries(scores).reduce((a, b) => a[1] > b[1] ? a : b)[0];
+        const r = resultData[winner];
+
+        const traitTags = r.traits.map(t => `<span class="trait-tag">${t}</span>`).join('');
+
+        document.getElementById('resultCard').innerHTML = `
+            <div class="result-label">🐾 あなたのマーモットタイプは...</div>
+            <div class="result-icon-wrap">${r.emoji}</div>
+            <div class="result-type">${r.title}</div>
+            <div class="result-catch">${r.catch}</div>
+            <div class="traits">${traitTags}</div>
+            <div class="divider"></div>
+            <div class="result-description">${r.description.replace(/\n/g, '<br>')}</div>
+            <div class="time-box">
+                <div class="time-label">🌿 おすすめの時間の過ごし方</div>
+                <div class="time-text">${r.timeAdvice}</div>
+            </div>
+            <button class="retry-btn" onclick="retryQuiz()">🔄 もう一度診断する</button>
+        `;
+
+        screen.classList.remove('fade-slide');
+        void screen.offsetWidth;
+        screen.classList.add('fade-slide');
+    }
+
+    function retryQuiz() {
+        current = 0;
+        scores = { sunbather: 0, explorer: 0, leader: 0, relaxer: 0, guardian: 0 };
+        document.getElementById('resultScreen').style.display = 'none';
+        const start = document.getElementById('startScreen');
+        start.style.display = 'block';
+        start.classList.remove('fade-slide');
+        void start.offsetWidth;
+        start.classList.add('fade-slide');
+    }
+</script>
+
+</body>
+</html>
